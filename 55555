@@ -1,0 +1,258 @@
+-- ==========================================
+-- SCRIPT: Block Spin / Universal Hub
+-- CREDITS: สิงโต (Universal Inspector & Auto Farm)
+-- ==========================================
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+
+-- ลบ UI เก่าป้องกันการซ้ำซ้อน
+local playerGui = player:WaitForChild("PlayerGui")
+if playerGui:FindFirstChild("BlockSpinUltimateHub") then
+	playerGui.BlockSpinUltimateHub:Destroy()
+end
+
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "BlockSpinUltimateHub"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- ==========================================
+-- 1. MAIN FRAME (หน้าต่างหลัก)
+-- ==========================================
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 320, 0, 360)
+mainFrame.Position = UDim2.new(0.5, -160, 0.3, -180)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 28)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+
+Instance.new("UICorner", mainFrame).CornerRadius = UDim.new(0, 12)
+local stroke = Instance.new("UIStroke", mainFrame)
+stroke.Color = Color3.fromRGB(0, 200, 255)
+stroke.Thickness = 2
+
+-- หัวข้อ
+local title = Instance.new("TextLabel", mainFrame)
+title.Text = "🌀 BLOCK SPIN HUB"
+title.Size = UDim2.new(1, -50, 0, 35)
+title.Position = UDim2.new(0, 15, 0, 5)
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 18
+title.TextXAlignment = Enum.TextXAlignment.Left
+
+-- ปุ่มย่อ (-)
+local minBtn = Instance.new("TextButton", mainFrame)
+minBtn.Text = "-"
+minBtn.Size = UDim2.new(0, 30, 0, 30)
+minBtn.Position = UDim2.new(1, -35, 0, 5)
+minBtn.BackgroundTransparency = 1
+minBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+minBtn.Font = Enum.Font.SourceSansBold
+minBtn.TextSize = 26
+
+-- ไอคอนย่อเมนูวงกลม (🌀 ลอยได้)
+local miniIcon = Instance.new("TextButton", screenGui)
+miniIcon.Name = "MiniIcon"
+miniIcon.Text = "🌀"
+miniIcon.Size = UDim2.new(0, 55, 0, 55)
+miniIcon.Position = UDim2.new(0.85, 0, 0.2, 0)
+miniIcon.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+miniIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
+miniIcon.Font = Enum.Font.SourceSansBold
+miniIcon.TextSize = 28
+miniIcon.Active = true
+miniIcon.Draggable = true
+miniIcon.Visible = false
+
+Instance.new("UICorner", miniIcon).CornerRadius = UDim.new(1, 0)
+local iconStroke = Instance.new("UIStroke", miniIcon)
+iconStroke.Color = Color3.fromRGB(0, 200, 255)
+iconStroke.Thickness = 2
+
+minBtn.MouseButton1Click:Connect(function()
+	mainFrame.Visible = false
+	miniIcon.Visible = true
+end)
+
+miniIcon.MouseButton1Click:Connect(function()
+	mainFrame.Visible = true
+	miniIcon.Visible = false
+end)
+
+-- ==========================================
+-- 2. TOGGLE CREATOR
+-- ==========================================
+local function createToggle(text, yPos, defaultOn, callback)
+	local container = Instance.new("Frame", mainFrame)
+	container.Size = UDim2.new(0.9, 0, 0, 38)
+	container.Position = UDim2.new(0.05, 0, 0, yPos)
+	container.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+
+	Instance.new("UICorner", container).CornerRadius = UDim.new(0, 8)
+
+	local lbl = Instance.new("TextLabel", container)
+	lbl.Text = text
+	lbl.Size = UDim2.new(0.65, 0, 1, 0)
+	lbl.Position = UDim2.new(0.04, 0, 0, 0)
+	lbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+	lbl.BackgroundTransparency = 1
+	lbl.Font = Enum.Font.SourceSansBold
+	lbl.TextSize = 14
+	lbl.TextXAlignment = Enum.TextXAlignment.Left
+
+	local btn = Instance.new("TextButton", container)
+	btn.Text = defaultOn and "ON" or "OFF"
+	btn.Size = UDim2.new(0, 55, 0, 24)
+	btn.Position = UDim2.new(0.96, -55, 0.5, -12)
+	btn.BackgroundColor3 = defaultOn and Color3.fromRGB(0, 200, 255) or Color3.fromRGB(65, 65, 75)
+	btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	btn.Font = Enum.Font.SourceSansBold
+	btn.TextSize = 13
+
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+
+	local state = defaultOn
+	btn.MouseButton1Click:Connect(function()
+		state = not state
+		btn.Text = state and "ON" or "OFF"
+		btn.BackgroundColor3 = state and Color3.fromRGB(0, 200, 255) or Color3.fromRGB(65, 65, 75)
+		callback(state)
+	end)
+end
+
+-- ==========================================
+-- 3. ฟังก์ชันสวิตช์เปิด/ปิด
+-- ==========================================
+local autoFarm = false
+local godMode = true
+
+createToggle("⚡  ออโต้ฟาร์ม (Auto Farm/Spin)", 45, false, function(v)
+	autoFarm = v
+end)
+
+createToggle("🛡️  กันตาย (Godmode)", 90, true, function(v)
+	godMode = v
+end)
+
+-- ==========================================
+-- 4. PLAYER MONEY INSPECTOR (ระบบส่องเช็คเงินคนอื่น)
+-- ==========================================
+local inspectorTitle = Instance.new("TextLabel", mainFrame)
+inspectorTitle.Text = "🔍 เช็คเงินผู้เล่นในเซิร์ฟเวอร์:"
+inspectorTitle.Size = UDim2.new(0.9, 0, 0, 20)
+inspectorTitle.Position = UDim2.new(0.05, 0, 0, 138)
+inspectorTitle.TextColor3 = Color3.fromRGB(255, 215, 0)
+inspectorTitle.BackgroundTransparency = 1
+inspectorTitle.Font = Enum.Font.SourceSansBold
+inspectorTitle.TextSize = 14
+inspectorTitle.TextXAlignment = Enum.TextXAlignment.Left
+
+local scrollFrame = Instance.new("ScrollingFrame", mainFrame)
+scrollFrame.Size = UDim2.new(0.9, 0, 0, 180)
+scrollFrame.Position = UDim2.new(0.05, 0, 0, 165)
+scrollFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 22)
+scrollFrame.BorderSizePixel = 0
+scrollFrame.CanvasSize = UDim2.new(0, 0, 0, 0)
+scrollFrame.ScrollBarThickness = 4
+
+Instance.new("UICorner", scrollFrame).CornerRadius = UDim.new(0, 8)
+local uiListLayout = Instance.new("UIListLayout", scrollFrame)
+uiListLayout.SortOrder = Enum.SortOrder.LayoutOrder
+uiListLayout.Padding = UDim.new(0, 4)
+
+-- ฟังก์ชันอัปเดตรายชื่อและเงินผู้เล่น
+local function updatePlayerMoneyList()
+	for _, child in pairs(scrollFrame:GetChildren()) do
+		if child:IsA("Frame") then child:Destroy() end
+	end
+
+	local totalHeight = 0
+	for _, p in pairs(Players:GetPlayers()) do
+		local card = Instance.new("Frame", scrollFrame)
+		card.Size = UDim2.new(0.98, 0, 0, 30)
+		card.BackgroundColor3 = Color3.fromRGB(30, 30, 42)
+		Instance.new("UICorner", card).CornerRadius = UDim.new(0, 6)
+
+		-- ดึงค่าเงินจาก leaderstats หรือตัวแปรของเกม
+		local moneyVal = "0"
+		local leaderstats = p:FindFirstChild("leaderstats")
+		if leaderstats then
+			local cash = leaderstats:FindFirstChild("Money") or leaderstats:FindFirstChild("Cash") or leaderstats:FindFirstChild("Coins") or leaderstats:FindFirstChild("Spins")
+			if cash then
+				moneyVal = tostring(cash.Value)
+			end
+		end
+
+		local pName = Instance.new("TextLabel", card)
+		pName.Text = "👤 " .. p.DisplayName
+		pName.Size = UDim2.new(0.55, 0, 1, 0)
+		pName.Position = UDim2.new(0.03, 0, 0, 0)
+		pName.TextColor3 = Color3.fromRGB(255, 255, 255)
+		pName.BackgroundTransparency = 1
+		pName.Font = Enum.Font.SourceSansBold
+		pName.TextSize = 13
+		pName.TextXAlignment = Enum.TextXAlignment.Left
+
+		local pMoney = Instance.new("TextLabel", card)
+		pMoney.Text = "💰 " .. moneyVal
+		pMoney.Size = UDim2.new(0.4, 0, 1, 0)
+		pMoney.Position = UDim2.new(0.58, 0, 0, 0)
+		pMoney.TextColor3 = Color3.fromRGB(100, 255, 100)
+		pMoney.BackgroundTransparency = 1
+		pMoney.Font = Enum.Font.SourceSansBold
+		pMoney.TextSize = 13
+		pMoney.TextXAlignment = Enum.TextXAlignment.Right
+
+		totalHeight = totalHeight + 34
+	end
+	scrollFrame.CanvasSize = UDim2.new(0, 0, 0, totalHeight)
+end
+
+-- อัปเดตรายชื่อเงินทุกๆ 3 วินาที
+task.spawn(function()
+	while task.wait(3) do
+		pcall(updatePlayerMoneyList)
+	end
+end)
+
+-- ==========================================
+-- 5. ENGINE LOOPS (ฟาร์มออโต้ + กันตาย)
+-- ==========================================
+
+-- ลูปกันตาย (Godmode)
+RunService.Stepped:Connect(function()
+	pcall(function()
+		local char = player.Character
+		if char then
+			local hum = char:FindFirstChildOfClass("Humanoid")
+			if godMode and hum then
+				hum.Health = hum.MaxHealth
+			end
+		end
+	end)
+end)
+
+-- ลูปออโต้ฟาร์ม (Auto Spin/Farm)
+task.spawn(function()
+	while task.wait(0.3) do
+		if autoFarm then
+			pcall(function()
+				local rep = game:GetService("ReplicatedStorage")
+				for _, v in pairs(rep:GetDescendants()) do
+					if v:IsA("RemoteEvent") and (v.Name:lower():find("spin") or v.Name:lower():find("farm") or v.Name:lower():find("click")) then
+						v:FireServer()
+					end
+				end
+			end)
+		end
+	end
+end)
+
+updatePlayerMoneyList()
